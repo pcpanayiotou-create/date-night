@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Date Night Invite 💌</title>
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --pink:     #ff5f9e;
+      --pink-drk: #c73d78;
+      --pink-lt:  #fff2f7;
+      --pink-mid: #ffd1e3;
+      --text:     #6b1a3d;
+      --white:    #ffffff;
+      --radius:   24px;
+      --shadow:   0 18px 60px rgba(255,95,158,.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(ellipse at top, #fff 0%, #fff2f7 55%, #ffe1ed 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Heart particles ── */
+    #hearts {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .heart {
+      position: absolute;
+      animation: float-up 4s linear forwards;
+      color: var(--pink);
+      user-select: none;
+    }
+    @keyframes float-up {
+      from { transform: translateY(20px) scale(.7); opacity: .9; }
+      to   { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+    }
+
+    /* ── Confetti ── */
+    #confetti-canvas {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(94vw, 580px);
+      padding: 20px 0 40px;
+    }
+    .card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--pink-mid);
+      border-radius: var(--radius);
+      padding: clamp(28px,6vw,48px) clamp(20px,5vw,40px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ── Typography ── */
+    .emoji   { font-size: clamp(52px,12vw,76px); line-height: 1; margin-bottom: 10px; }
+    h1       { font-size: clamp(26px,6.5vw,46px); line-height: 1.1; margin: 12px 0 24px; font-weight: normal; }
+    h2       { font-size: clamp(22px,5.5vw,38px); line-height: 1.15; margin: 10px 0 18px; font-weight: normal; }
+    p        { font-size: clamp(15px,3.5vw,18px); line-height: 1.55; margin-bottom: 14px; }
+    .muted   { font-size: 13px; opacity: .65; margin-top: 10px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 26px;
+      margin: 6px;
+      background: var(--pink);
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(14px,3.5vw,16px);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255,95,158,.28);
+      transition: transform .16s, box-shadow .16s, opacity .16s;
+      white-space: nowrap;
+    }
+    .btn:hover  { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 28px rgba(255,95,158,.38); }
+    .btn:active { transform: scale(.97); }
+    .btn.ghost  { background: #fff; color: var(--pink); border: 2px solid var(--pink-mid); box-shadow: none; }
+    .btn.ghost:hover { border-color: var(--pink); box-shadow: 0 4px 14px rgba(255,95,158,.15); }
+    .btn.small  { padding: 9px 18px; font-size: 13px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* ── No button dodge ── */
+    #noBtn { position: relative; transition: left .12s, top .12s; }
+
+    /* ── Date input ── */
+    input[type="datetime-local"], input[type="text"] {
+      width: min(100%, 360px);
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--pink-mid);
+      font-size: 15px;
+      font-family: Georgia, serif;
+      text-align: center;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      margin: 8px 0;
+      transition: border-color .18s;
+    }
+    input:focus { border-color: var(--pink); }
+
+    /* ── Food grid ── */
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .food-tile {
+      padding: 16px 8px 12px;
+      border-radius: 18px;
+      border: 1.5px solid var(--pink-mid);
+      background: #fff;
+      cursor: pointer;
+      font-size: 32px;
+      transition: border-color .15s, transform .12s, background .15s;
+    }
+    .food-tile:hover  { border-color: var(--pink); background: var(--pink-lt); transform: scale(1.07); }
+    .food-tile.active { border-color: var(--pink); background: var(--pink-lt); }
+    .food-tile span   { display: block; font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--text); font-family: Arial, sans-serif; }
+
+    /* ── Ticket ── */
+    .ticket {
+      margin: 20px auto;
+      max-width: 380px;
+      border: 2px dashed var(--pink);
+      border-radius: 22px;
+      background: var(--pink-lt);
+      padding: 22px 20px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .ticket strong { color: var(--pink-drk); }
+
+    /* ── Status messages ── */
+    .status-box {
+      margin: 14px auto 0;
+      max-width: 360px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+      display: none;
+    }
+    .status-box.loading { display: block; color: #a0536b; background: #fdf0f5; border: 1px solid #f5cdd9; }
+    .status-box.success { display: block; color: #2d6a4f; background: #d8f3dc; border: 1px solid #95d5b2; }
+    .status-box.error   { display: block; color: #9b2226; background: #ffe5e5; border: 1px solid #f4b8b8; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(160,83,107,.3);
+      border-top-color: #a0536b;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Share row ── */
+    .share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+
+    /* ── Progress dots ── */
+    .dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+    .dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--pink-mid); transition: background .3s; }
+    .dot.on { background: var(--pink); }
+  </style>
+</head>
+<body>
+
+<div id="hearts"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<main class="wrap">
+  <div class="card" id="app"></div>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIGURATION — fill in your Web App URL
+   ═══════════════════════════════════════════ */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyahOwP17KpNiOm0qclvCmoEqGo43NjuyzhJPGS29DEmIoloro0TupxryxWn9p7_9tKTw/exec";
+
+/* ══════════════════════════
+   STATE
+   ══════════════════════════ */
+const state = {
+  date:       "",
+  food:       "",
+  customFood: "",
+  deviceInfo: navigator.userAgent,
+  step:       1,
+  lastPayload: null
+};
+
+/* ══════════════════════════
+   HELPERS — Hearts
+   ══════════════════════════ */
+function spawnHearts(n = 12) {
+  const box = document.getElementById("hearts");
+  const chars = ["♥","♡","💗","💕","💖","🌸"];
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = chars[Math.floor(Math.random() * chars.length)];
+    h.style.cssText = `
+      left:${Math.random()*100}vw;
+      bottom:-30px;
+      font-size:${14+Math.random()*18}px;
+      animation-delay:${Math.random()*1.4}s;
+      animation-duration:${3+Math.random()*2}s;
+    `;
+    box.appendChild(h);
+    setTimeout(() => h.remove(), 5200);
+  }
+}
+setInterval(() => spawnHearts(3), 2800);
+
+/* ══════════════════════════
+   HELPERS — Confetti
+   ══════════════════════════ */
+const confettiCanvas = document.getElementById("confetti-canvas");
+const ctx = confettiCanvas.getContext("2d");
+let confettiParticles = [];
+let confettiRunning = false;
+
+function launchConfetti() {
+  confettiCanvas.width  = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiParticles = [];
+  const colors = ["#ff5f9e","#ff8dc7","#ffd1e3","#ff3e7f","#ffb347","#ffe082","#a8edea"];
+  for (let i = 0; i < 140; i++) {
+    confettiParticles.push({
+      x:  Math.random() * confettiCanvas.width,
+      y:  Math.random() * confettiCanvas.height - confettiCanvas.height,
+      r:  4 + Math.random() * 6,
+      d:  Math.random() * 120,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltAngleIncrement: (Math.random() * .07 + .05),
+      tiltAngle: 0,
+      alpha: 1
+    });
+  }
+  if (!confettiRunning) { confettiRunning = true; drawConfetti(); }
+  setTimeout(() => { confettiRunning = false; ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); }, 4500);
+}
+
+function drawConfetti() {
+  if (!confettiRunning) return;
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach(p => {
+    ctx.beginPath();
+    ctx.lineWidth = p.r / 2;
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.moveTo(p.x + p.tilt + p.r / 3, p.y);
+    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 5);
+    ctx.stroke();
+    p.tiltAngle += p.tiltAngleIncrement;
+    p.y += (Math.cos(p.d) + 2 + p.r / 2) * .9;
+    p.tilt = Math.sin(p.tiltAngle) * 12;
+    p.alpha -= .004;
+    if (p.y > confettiCanvas.height) {
+      p.y = -10; p.x = Math.random() * confettiCanvas.width; p.alpha = 1;
+    }
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawConfetti);
+}
+
+/* ══════════════════════════
+   HELPERS — Progress dots
+   ══════════════════════════ */
+function dotsHTML(current, total = 5) {
+  return `<div class="dots">${
+    Array.from({length: total}, (_,i) =>
+      `<div class="dot${i < current ? " on" : ""}"></div>`
+    ).join("")
+  }</div>`;
+}
+
+/* ══════════════════════════
+   SCREEN 1 — Will you?
+   ══════════════════════════ */
+const app = document.getElementById("app");
+
+function screen1() {
+  state.step = 1;
+  app.innerHTML = `
+    ${dotsHTML(1)}
+    <div class="emoji">💌</div>
+    <h1>Will you go on a date with me?</h1>
+    <p style="color:#b05070">I've been working up the courage to ask... 🥺</p>
+    <div style="margin-top:8px">
+      <button class="btn" onclick="screen2()">Yes, obviously 💖</button>
+      <button class="btn ghost" id="noBtn">No...</button>
+    </div>
+  `;
+  const no = document.getElementById("noBtn");
+  let dodgeCount = 0;
+  function dodge() {
+    dodgeCount++;
+    const card = app.getBoundingClientRect();
+    no.style.position = "absolute";
+    no.style.left = (15 + Math.random() * 55) + "%";
+    no.style.top  = (20 + Math.random() * 55) + "%";
+    if (dodgeCount >= 4) {
+      no.textContent = "I can't find it 😅";
+      no.style.opacity = ".4";
+      no.removeEventListener("mouseenter", dodge);
+      no.addEventListener("click", screen2);
+    }
+  }
+  no.addEventListener("mouseenter", dodge);
+  no.addEventListener("touchstart", dodge, {passive:true});
+}
+
+/* ══════════════════════════
+   SCREEN 2 — Celebration
+   ══════════════════════════ */
+function screen2() {
+  state.step = 2;
+  spawnHearts(20);
+  app.innerHTML = `
+    ${dotsHTML(2)}
+    <div class="emoji">🎉</div>
+    <h2>No way. NO WAY. 😭</h2>
+    <p>That was obviously the only correct answer.<br>You made the right choice.</p>
+    <button class="btn" onclick="screen3()">Okay, what's next? →</button>
+  `;
+}
+
+/* ══════════════════════════
+   SCREEN 3 — Pick a date
+   ══════════════════════════ */
+function screen3() {
+  state.step = 3;
+  const now = new Date();
+  now.setDate(now.getDate() + 1);
+  const minDate = now.toISOString().slice(0,16);
+  app.innerHTML = `
+    ${dotsHTML(3)}
+    <div class="emoji">🌸</div>
+    <h2>So... when are you free?</h2>
+    <p>Pick the official date-night slot so I can plan everything perfectly.</p>
+    <input id="dateInput" type="datetime-local" min="${minDate}">
+    <br>
+    <button class="btn" onclick="saveDate()">Lock it in 🔒</button>
+    <p class="muted">Leave blank to decide later</p>
+  `;
+}
+
+function saveDate() {
+  const val = document.getElementById("dateInput").value;
+  if (val) {
+    state.date = new Date(val).toLocaleString([], {dateStyle:"full", timeStyle:"short"});
+  } else {
+    state.date = "Soon — because you literally left me no choice";
+  }
+  screen4();
+}
+
+/* ══════════════════════════
+   SCREEN 4 — Pick food
+   ══════════════════════════ */
+const FOODS = [
+  ["🍕","Pizza"],["🍔","Burgers"],["🍣","Sushi"],["🍰","Dessert first"],
+  ["🍝","Pasta"],["🌮","Tacos"],["🥩","Steak"],["🍖","BBQ"],
+  ["🍜","Ramen"],["🦞","Seafood"],["🥞","Breakfast"],["🍱","Bento"],
+  ["🫕","Fondue"],["🥗","Salad (lol)"],["🍤","Dim Sum"],["🎲","Surprise me"]
+];
+
+let selectedFood = "";
+
+function screen4() {
+  state.step = 4;
+  selectedFood = "";
+  app.innerHTML = `
+    ${dotsHTML(4)}
+    <div class="emoji">🍽️</div>
+    <h2>What are we feeling?</h2>
+    <div class="food-grid" id="foodGrid">
+      ${FOODS.map(([e,l]) => `
+        <div class="food-tile" onclick="selectFood(this,'${l}')" data-food="${l}">
+          ${e}<span>${l}</span>
+        </div>`).join("")}
+    </div>
+    <p style="margin-top:4px;font-size:14px;color:#b05070">Or type your own:</p>
+    <input type="text" id="customFood" placeholder="Something else? Type it here...">
+    <br>
+    <button class="btn" id="nextBtn" onclick="confirmFood()" disabled>Next →</button>
+    <p class="muted">Select one above OR type your own</p>
+  `;
+  document.getElementById("customFood").addEventListener("input", e => {
+    selectedFood = "";
+    document.querySelectorAll(".food-tile").forEach(t => t.classList.remove("active"));
+    document.getElementById("nextBtn").disabled = !e.target.value.trim();
+  });
+}
+
+function selectFood(el, food) {
+  document.querySelectorAll(".food-tile").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  selectedFood = food;
+  document.getElementById("customFood").value = "";
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function confirmFood() {
+  const custom = document.getElementById("customFood").value.trim();
+  if (custom) {
+    state.food = custom;
+    state.customFood = custom;
+  } else {
+    state.food = selectedFood || "Surprise me";
+    state.customFood = "";
+  }
+  screen5();
+}
+
+/* ══════════════════════════
+   SCREEN 5 — Restaurant?
+   ══════════════════════════ */
+function screen5() {
+  state.step = 5;
+  app.innerHTML = `
+    ${dotsHTML(5)}
+    <div class="emoji">🗺️</div>
+    <h2>Do you have a place in mind?</h2>
+    <p>Drop a restaurant name or area, or leave it for me to plan!</p>
+    <input type="text" id="restaurantInput" placeholder="e.g. Nobu, downtown, a surprise...">
+    <br>
+    <button class="btn" onclick="saveRestaurant()">That's perfect ✨</button>
+    <button class="btn ghost" onclick="saveRestaurant(true)">You choose!</button>
+  `;
+}
+
+function saveRestaurant(skip = false) {
+  state.restaurant = skip ? "You choose!" : (document.getElementById("restaurantInput").value.trim() || "You choose!");
+  screen6();
+}
+
+/* ══════════════════════════
+   SCREEN 6 — Final ticket + submit
+   ══════════════════════════ */
+function screen6() {
+  state.step = 6;
+  launchConfetti();
+  spawnHearts(32);
+
+  const summary = buildSummary();
+
+  app.innerHTML = `
+    <div class="emoji">💘</div>
+    <h1>It's a date!</h1>
+    <p>You've officially agreed to the cutest plan ever. Here's your ticket:</p>
+
+    <div class="ticket" id="ticket">
+      <div><strong>📅 When:</strong><br>${state.date}</div>
+      <div style="margin-top:10px"><strong>🍽️ Food:</strong><br>${state.food}</div>
+      ${state.restaurant !== "You choose!" ? `<div style="margin-top:10px"><strong>📍 Restaurant:</strong><br>${state.restaurant}</div>` : ""}
+      <div style="margin-top:10px"><strong>👗 Dress code:</strong><br>Cute, obviously</div>
+    </div>
+
+    <div id="statusBox" class="status-box loading">
+      <span class="spinner"></span> Saving your answers…
+    </div>
+
+    <div class="share-row">
+      <button class="btn small ghost" onclick="copyToClipboard()">📋 Copy summary</button>
+      <button class="btn small ghost" id="shareBtn" style="display:none" onclick="shareNative()">📤 Share</button>
+      <button class="btn small ghost" id="retryBtn" style="display:none" onclick="retrySubmit()">🔄 Retry sending</button>
+    </div>
+
+    <p class="muted">Screenshot this too, just in case 💖</p>
+    <br>
+    <button class="btn ghost small" onclick="screen1()">Start over</button>
+  `;
+
+  if (navigator.share) document.getElementById("shareBtn").style.display = "inline-flex";
+
+  submitResponse();
+}
+
+/* ══════════════════════════
+   GOOGLE SHEETS SUBMISSION
+   ══════════════════════════ */
+function buildPayload() {
+  return {
+    timestamp:    new Date().toISOString(),
+    answer:       "YES",
+    selectedDate: state.date,
+    food:         state.food,
+    customFood:   state.customFood || "",
+    restaurant:   state.restaurant || "",
+    deviceInfo:   navigator.userAgent,
+    submittedAt:  new Date().toLocaleString(),
+    page:         "date_night_invite_v2"
+  };
+}
+
+async function submitResponse() {
+  const payload = buildPayload();
+  state.lastPayload = payload;
+  const box = document.getElementById("statusBox");
+
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbyahOwP17KpNiOm0qclvCmoEqGo43NjuyzhJPGS29DEmIoloro0TupxryxWn9p7_9tKTw/exec")) {
+    box.className = "status-box error";
+    box.innerHTML = "⚠️ Google Sheets not connected yet. Screenshot this page to save your answers!";
+    document.getElementById("retryBtn").style.display = "none";
+    return;
+  }
+
+  box.className = "status-box loading";
+  box.innerHTML = `<span class="spinner"></span> Saving your answers to Google Sheets…`;
+
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method:  "POST",
+      mode:    "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(payload)
+    });
+    box.className = "status-box success";
+    box.innerHTML  = "✅ Saved to Google Sheets! They can't deny it now. 💌";
+    document.getElementById("retryBtn").style.display = "none";
+  } catch (err) {
+    box.className = "status-box error";
+    box.innerHTML = "❌ Couldn't reach Google Sheets right now. You can retry or screenshot this page.";
+    document.getElementById("retryBtn").style.display = "inline-flex";
+  }
+}
+
+async function retrySubmit() {
+  const btn = document.getElementById("retryBtn");
+  btn.disabled = true;
+  await submitResponse();
+  btn.disabled = false;
+}
+
+/* ══════════════════════════
+   SHARE / COPY
+   ══════════════════════════ */
+function buildSummary() {
+  return `💌 Date Night Confirmed!\n📅 When: ${state.date}\n🍽️ Food: ${state.food}${state.restaurant && state.restaurant !== "You choose!" ? "\n📍 Where: "+state.restaurant : ""}\n👗 Dress code: Cute, obviously`;
+}
+
+function copyToClipboard() {
+  const btn = document.querySelector("button[onclick='copyToClipboard()']");
+  navigator.clipboard.writeText(buildSummary())
+    .then(() => { btn.textContent = "✅ Copied!"; setTimeout(() => btn.textContent = "📋 Copy summary", 2200); })
+    .catch(() => { btn.textContent = "⚠️ Copy failed"; });
+}
+
+function shareNative() {
+  navigator.share({
+    title: "Date Night Confirmed! 💌",
+    text:  buildSummary()
+  }).catch(() => {});
+}
+
+/* ══════════════════════════
+   START
+   ══════════════════════════ */
+screen1();
+</script>
+</body>
+</html>
